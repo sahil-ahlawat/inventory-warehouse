@@ -1,7 +1,14 @@
 target/
+node_modules/
 .git/
 .env
 .env.*
 *.log
+*.pem
+*.key
+*.p12
+*.jks
+.aws/
+.kube/
 Dockerfile
 .dockerignore

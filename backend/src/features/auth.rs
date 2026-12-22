@@ -1,6 +1,6 @@
 use argon2::{
     Argon2,
-    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier},
+    password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
 };
 use axum::{
     Json, Router,
@@ -129,12 +129,10 @@ async fn issue_tokens(
         exp: access_exp.timestamp() as usize,
     };
 
-    let access_token = encode(
-        &Header::default(),
-        &claims,
-        &EncodingKey::from_secret(state.config.jwt_secret.as_bytes()),
-    )
-    .map_err(|e| AppError::internal(format!("jwt encode failed: {e}")))?;
+    let enc_key = EncodingKey::from_secret(state.config.jwt_secret.as_bytes())
+        .map_err(|e| AppError::internal(format!("jwt key error: {e}")))?;
+    let access_token = encode(&Header::default(), &claims, &enc_key)
+        .map_err(|e| AppError::internal(format!("jwt encode failed: {e}")))?;
 
     let refresh_token = generate_refresh_token();
     let refresh_hash = hash_token(&refresh_token);

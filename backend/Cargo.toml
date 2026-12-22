@@ -2,7 +2,7 @@
 name = "lead-platform"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.94"
 
 [dependencies]
 anyhow = "1"
@@ -20,7 +20,8 @@ lettre = { version = "0.11.26", default-features = false, features = [
     "builder",
     "smtp-transport",
     "tokio1",
-    "tokio1-rustls-native-certs",
+    "tokio1-rustls",
+    "rustls-native-certs",
     "aws-lc-rs",
 ] }
 rand = "0.9"

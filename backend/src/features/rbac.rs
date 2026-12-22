@@ -93,10 +93,10 @@ impl AuthCtx {
     }
 
     pub fn require_scope(&self, scope: &str) -> AppResult<()> {
-        if let Some(scopes) = &self.api_key_scopes {
-            if !scopes.iter().any(|s| s == scope || s == "*") {
-                return Err(AppError::Forbidden(format!("missing API key scope '{scope}'")));
-            }
+        if let Some(scopes) = &self.api_key_scopes
+            && !scopes.iter().any(|s| s == scope || s == "*")
+        {
+            return Err(AppError::Forbidden(format!("missing API key scope '{scope}'")));
         }
         Ok(())
     }
@@ -124,12 +124,10 @@ impl AuthCtx {
 pub fn decode_access_token(state: &AppState, token: &str) -> AppResult<AccessClaims> {
     let mut validation = Validation::default();
     validation.set_issuer(&[state.config.jwt_issuer.as_str()]);
-    let data = decode::<AccessClaims>(
-        token,
-        &DecodingKey::from_secret(state.config.jwt_secret.as_bytes()),
-        &validation,
-    )
-    .map_err(|_| AppError::Unauthorized("invalid or expired access token".into()))?;
+    let dec_key = DecodingKey::from_secret(state.config.jwt_secret.as_bytes())
+        .map_err(|e| AppError::internal(format!("jwt key error: {e}")))?;
+    let data = decode::<AccessClaims>(token, &dec_key, &validation)
+        .map_err(|_| AppError::Unauthorized("invalid or expired access token".into()))?;
     Ok(data.claims)
 }
 

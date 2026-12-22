@@ -563,7 +563,7 @@ async fn list_lead_actions(
         }
     }
 
-    merged.sort_by(|a, b| b.seq.cmp(&a.seq));
+    merged.sort_by_key(|a| std::cmp::Reverse(a.seq));
     merged.truncate(limit);
 
     Ok(Json(LeadActionsResp {

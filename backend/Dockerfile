@@ -4,7 +4,7 @@
 FROM rust:1.100-alpine AS builder
 WORKDIR /app
 
-RUN apk add --no-cache musl-dev pkgconfig cmake make perl
+RUN apk add --no-cache musl-dev pkgconfig cmake make perl g++
 
 # Cache dependencies first
 COPY Cargo.toml Cargo.lock* ./

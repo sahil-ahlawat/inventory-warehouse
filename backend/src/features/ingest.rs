@@ -304,7 +304,7 @@ async fn ensure_group(conn: &mut redis::aio::ConnectionManager, stream: &str, gr
 /// Background worker loop: consumes `stream:leads` and `stream:lead_actions` via
 /// Redis consumer groups, batches rows, inserts into ClickHouse, and XACKs only
 /// after ClickHouse confirms each batch.
-pub async fn run_worker(state: AppState, mut shutdown_rx: watch::Receiver<bool>) {
+pub async fn run_worker(state: AppState, shutdown_rx: watch::Receiver<bool>) {
     let cfg = state.config.clone();
     let mut conn = match redis::aio::ConnectionManager::new(state.redis_client.clone()).await {
         Ok(c) => c,
