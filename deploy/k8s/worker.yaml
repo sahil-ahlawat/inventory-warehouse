@@ -15,9 +15,12 @@ spec:
         app: lead-platform-worker
     spec:
       terminationGracePeriodSeconds: 45
+      # Uncomment if repository is private:
+      # imagePullSecrets:
+      #   - name: dockerhub-cred
       containers:
         - name: worker
-          image: ghcr.io/your-org/lead-platform:latest
+          image: sahilahlawat/lead-platform:0.1.0
           imagePullPolicy: IfNotPresent
           env:
             - name: APP_MODE

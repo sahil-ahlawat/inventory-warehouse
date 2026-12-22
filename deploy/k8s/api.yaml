@@ -15,9 +15,12 @@ spec:
         app: lead-platform-api
     spec:
       terminationGracePeriodSeconds: 30
+      # Uncomment if repository is private:
+      # imagePullSecrets:
+      #   - name: dockerhub-cred
       containers:
         - name: api
-          image: ghcr.io/your-org/lead-platform:latest
+          image: sahilahlawat/lead-platform:0.1.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

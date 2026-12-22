@@ -47,6 +47,7 @@ services:
       retries: 10
 
   backend:
+    image: ${BACKEND_IMAGE:-sahilahlawat/lead-platform:0.1.0}
     build:
       context: ./backend
       dockerfile: Dockerfile

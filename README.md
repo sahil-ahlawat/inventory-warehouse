@@ -23,10 +23,18 @@ Ultra-lean, multi-tenant, high-volume Lead Management Platform designed to inges
 
 ## Quickstart (Single Server / Local Dev)
 
+Pull the published Docker Hub image (`sahilahlawat/lead-platform:0.1.0`) or build locally:
+
 ```bash
 cp .env.example .env
 # Edit secrets in .env; leave SMTP_HOST blank locally to log OTPs to stdout.
+docker pull sahilahlawat/lead-platform:0.1.0
 docker compose up -d
+```
+
+To build from source instead of pulling:
+```bash
+docker compose up -d --build
 ```
 
 Probes:
@@ -36,8 +44,17 @@ Probes:
 ## Deployment Modes (Single Docker Image)
 
 - `APP_MODE=all`: HTTP server + Redis Streams -> ClickHouse worker in one container (cheapest single VPS).
+  ```bash
+  docker run -d --name lead-platform --env-file .env -e APP_MODE=all -p 8080:8080 sahilahlawat/lead-platform:0.1.0
+  ```
 - `APP_MODE=api`: Stateless HTTP API behind ALB / Nginx / K8s Ingress (`deploy/k8s/api.yaml`).
+  ```bash
+  docker run -d --name lead-api --env-file .env -e APP_MODE=api -p 8080:8080 sahilahlawat/lead-platform:0.1.0
+  ```
 - `APP_MODE=worker`: Redis Streams consumer group flusher scaled independently (`deploy/k8s/worker.yaml`).
+  ```bash
+  docker run -d --name lead-worker --env-file .env -e APP_MODE=worker -e STREAM_CONSUMER=worker-1 sahilahlawat/lead-platform:0.1.0
+  ```
 
 For Kubernetes:
 ```bash
