@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lead-platform-config
+data:
+  APP_ENV: "production"
+  HOST: "0.0.0.0"
+  PORT: "8080"
+  RUST_LOG: "info,lead_platform=info,tower_http=info"
+  JWT_ISSUER: "lead-platform"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  REFRESH_TOKEN_TTL_SECONDS: "2592000"
+  OTP_TTL_SECONDS: "300"
+  OTP_COOLDOWN_SECONDS: "60"
+  OTP_MAX_ATTEMPTS: "5"
+  OTP_SEND_LIMIT_PER_EMAIL_HOUR: "5"
+  OTP_SEND_LIMIT_PER_IP_HOUR: "20"
+  STREAM_LEADS: "stream:leads"
+  STREAM_ACTIONS: "stream:lead_actions"
+  STREAM_GROUP: "ch-flusher"
+  STREAM_MAXLEN: "500000"
+  BATCH_MAX_ROWS: "5000"
+  BATCH_FLUSH_MS: "1000"
+  RETENTION_SWEEP_INTERVAL_SECONDS: "3600"
+  CLICKHOUSE_DB: "leads"
+  SMTP_PORT: "587"
+  SMTP_TLS_MODE: "starttls"
+  SMTP_FROM_NAME: "Lead Platform"
+  PUBLIC_BASE_URL: "https://api.example.com"
+  CORS_ORIGINS: "https://app.example.com"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lead-platform-secret
+type: Opaque
+stringData:
+  # Replace all placeholder values via sealed-secrets / ExternalSecrets / vault.
+  DATABASE_URL: "postgres://leads:CHANGE_ME@postgres:5432/leads"
+  CLICKHOUSE_URL: "http://clickhouse:8123"
+  CLICKHOUSE_USER: "default"
+  CLICKHOUSE_PASSWORD: "CHANGE_ME"
+  REDIS_URL: "redis://redis:6379"
+  JWT_SECRET: "CHANGE_ME_AT_LEAST_32_BYTES"
+  OTP_PEPPER: "CHANGE_ME_AT_LEAST_32_BYTES"
+  SMTP_HOST: ""
+  SMTP_USER: ""
+  SMTP_PASS: ""
+  SMTP_FROM: "no-reply@example.com"

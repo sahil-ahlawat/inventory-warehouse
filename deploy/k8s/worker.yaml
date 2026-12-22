@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lead-platform-worker
+  labels:
+    app: lead-platform-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lead-platform-worker
+  template:
+    metadata:
+      labels:
+        app: lead-platform-worker
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: worker
+          image: ghcr.io/your-org/lead-platform:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_MODE
+              value: "worker"
+            - name: RUN_MIGRATIONS
+              value: "false"
+            - name: STREAM_CONSUMER
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          envFrom:
+            - configMapRef:
+                name: lead-platform-config
+            - secretRef:
+                name: lead-platform-secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
