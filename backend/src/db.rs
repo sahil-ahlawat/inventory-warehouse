@@ -21,7 +21,6 @@ pub struct AppState {
     pub redis: ConnectionManager,
     pub redis_client: redis::Client,
     pub email: EmailService,
-    pub http: reqwest::Client,
 }
 
 pub async fn build_state(config: Config) -> Result<AppState> {
@@ -47,10 +46,6 @@ pub async fn build_state(config: Config) -> Result<AppState> {
         .context("failed to connect to Redis")?;
 
     let email = EmailService::new(&config)?;
-    let http = reqwest::Client::builder()
-        .timeout(Duration::from_secs(10))
-        .build()
-        .context("failed to build HTTP client")?;
 
     Ok(AppState {
         config: Arc::new(config),
@@ -59,7 +54,6 @@ pub async fn build_state(config: Config) -> Result<AppState> {
         redis,
         redis_client,
         email,
-        http,
     })
 }
 

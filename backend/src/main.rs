@@ -61,10 +61,16 @@ async fn main() -> Result<()> {
             serve_http(state, bind_addr, shutdown_rx).await?;
         }
         AppMode::Worker => {
-            wait_for_worker_shutdown(shutdown_rx).await;
+            features::ingest::run_worker(state, shutdown_rx).await;
         }
         AppMode::All => {
+            let worker_state = state.clone();
+            let worker_rx = shutdown_rx.clone();
+            let worker = tokio::spawn(async move {
+                features::ingest::run_worker(worker_state, worker_rx).await;
+            });
             serve_http(state, bind_addr, shutdown_rx).await?;
+            let _ = worker.await;
         }
     }
 
@@ -94,7 +100,9 @@ fn build_router(state: AppState) -> Router {
     let api_v1 = Router::new()
         .merge(features::auth::routes())
         .merge(features::accounts::routes())
-        .merge(features::api_keys::routes());
+        .merge(features::api_keys::routes())
+        .merge(features::leads::routes())
+        .merge(features::webhooks::routes());
 
     Router::new()
         .route("/healthz", get(healthz))
@@ -120,10 +128,6 @@ async fn serve_http(
         })
         .await?;
     Ok(())
-}
-
-async fn wait_for_worker_shutdown(mut shutdown_rx: watch::Receiver<bool>) {
-    let _ = shutdown_rx.changed().await;
 }
 
 async fn healthz() -> (StatusCode, Json<serde_json::Value>) {

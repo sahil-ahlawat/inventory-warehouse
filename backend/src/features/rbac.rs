@@ -49,22 +49,6 @@ impl Role {
             Self::Owner => 5,
         }
     }
-
-    pub fn can_manage_team(self) -> bool {
-        self.rank() >= Self::Admin.rank()
-    }
-
-    pub fn can_export_leads(self) -> bool {
-        self.rank() >= Self::Manager.rank()
-    }
-
-    pub fn can_write_leads(self) -> bool {
-        self.rank() >= Self::Agent.rank()
-    }
-
-    pub fn can_view_all_leads(self) -> bool {
-        self.rank() >= Self::Manager.rank() || self == Self::Viewer
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

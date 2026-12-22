@@ -43,10 +43,6 @@ impl AppError {
         Self::Internal(err.to_string())
     }
 
-    pub fn from_anyhow(err: anyhow::Error) -> Self {
-        Self::Internal(err.to_string())
-    }
-
     fn status_and_code(&self) -> (StatusCode, &'static str, String) {
         match self {
             Self::BadRequest(m) => (StatusCode::BAD_REQUEST, "bad_request", m.clone()),
