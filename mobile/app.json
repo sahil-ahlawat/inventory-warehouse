@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Lead Platform",
+    "slug": "lead-platform",
+    "scheme": "leadplatform",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
